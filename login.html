@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Login - cashout.cc</title>
+        <style>
+            * {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+            }
+
+            body {
+                font-family:
+                    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+                    sans-serif;
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                min-height: 100vh;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .auth-container {
+                background: white;
+                padding: 2rem;
+                border-radius: 10px;
+                box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+                width: 100%;
+                max-width: 400px;
+            }
+
+            .auth-header {
+                text-align: center;
+                margin-bottom: 2rem;
+            }
+
+            .auth-header h1 {
+                color: #333;
+                margin-bottom: 0.5rem;
+            }
+
+            .auth-tabs {
+                display: flex;
+                margin-bottom: 2rem;
+            }
+
+            .tab-button {
+                flex: 1;
+                padding: 0.75rem;
+                border: none;
+                background: #f8f9fa;
+                cursor: pointer;
+                transition: all 0.3s;
+            }
+
+            .tab-button.active {
+                background: #667eea;
+                color: white;
+            }
+
+            .tab-button:first-child {
+                border-radius: 5px 0 0 5px;
+            }
+
+            .tab-button:last-child {
+                border-radius: 0 5px 5px 0;
+            }
+
+            .form-group {
+                margin-bottom: 1rem;
+            }
+
+            .form-group label {
+                display: block;
+                margin-bottom: 0.5rem;
+                color: #555;
+                font-weight: 500;
+            }
+
+            .form-group input {
+                width: 100%;
+                padding: 0.75rem;
+                border: 2px solid #e1e5e9;
+                border-radius: 5px;
+                font-size: 1rem;
+                transition: border-color 0.3s;
+            }
+
+            .form-group input:focus {
+                outline: none;
+                border-color: #667eea;
+            }
+
+            .auth-button {
+                width: 100%;
+                padding: 0.75rem;
+                background: #667eea;
+                color: white;
+                border: none;
+                border-radius: 5px;
+                font-size: 1rem;
+                cursor: pointer;
+                transition: background 0.3s;
+            }
+
+            .auth-button:hover {
+                background: #5a6fd8;
+            }
+
+            .auth-button:disabled {
+                background: #ccc;
+                cursor: not-allowed;
+            }
+
+            .error-message {
+                color: #e74c3c;
+                margin-top: 1rem;
+                text-align: center;
+            }
+
+            .success-message {
+                color: #27ae60;
+                margin-top: 1rem;
+                text-align: center;
+            }
+
+            .tab-content {
+                display: none;
+            }
+
+            .tab-content.active {
+                display: block;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="auth-container">
+            <div class="auth-header">
+                <h1>mercenary.lol</h1>
+                <p>Welcome back</p>
+            </div>
+
+            <div class="auth-tabs">
+                <button class="tab-button active" onclick="switchTab('login')">
+                    Login
+                </button>
+                <button class="tab-button" onclick="switchTab('register')">
+                    Sign Up
+                </button>
+            </div>
+
+            <div id="login-tab" class="tab-content active">
+                <form id="login-form">
+                    <div class="form-group">
+                        <label for="login-username">Username or Email</label>
+                        <input
+                            type="text"
+                            id="login-username"
+                            name="username"
+                            required
+                        />
+                    </div>
+                    <div class="form-group">
+                        <label for="login-password">Password</label>
+                        <input
+                            type="password"
+                            id="login-password"
+                            name="password"
+                            required
+                        />
+                    </div>
+                    <button type="submit" class="auth-button">Login</button>
+                </form>
+            </div>
+
+            <div id="register-tab" class="tab-content">
+                <form id="register-form">
+                    <div class="form-group">
+                        <label for="register-username">Username</label>
+                        <input
+                            type="text"
+                            id="register-username"
+                            name="username"
+                            required
+                        />
+                    </div>
+                    <div class="form-group">
+                        <label for="register-email">Email</label>
+                        <input
+                            type="email"
+                            id="register-email"
+                            name="email"
+                            required
+                        />
+                    </div>
+                    <div class="form-group">
+                        <label for="register-password">Password</label>
+                        <input
+                            type="password"
+                            id="register-password"
+                            name="password"
+                            required
+                        />
+                    </div>
+                    <button type="submit" class="auth-button">Sign Up</button>
+                </form>
+            </div>
+
+            <div id="message"></div>
+        </div>
+
+        <script>
+            function switchTab(tab) {
+                // Update tab buttons
+                document
+                    .querySelectorAll(".tab-button")
+                    .forEach((btn) => btn.classList.remove("active"));
+                event.target.classList.add("active");
+
+                // Update tab content
+                document
+                    .querySelectorAll(".tab-content")
+                    .forEach((content) => content.classList.remove("active"));
+                document.getElementById(tab + "-tab").classList.add("active");
+
+                // Clear messages
+                document.getElementById("message").innerHTML = "";
+            }
+
+            function showMessage(message, isError = false) {
+                const messageDiv = document.getElementById("message");
+                messageDiv.innerHTML = `<div class="${isError ? "error-message" : "success-message"}">${message}</div>`;
+            }
+
+            // Login form handler
+            document
+                .getElementById("login-form")
+                .addEventListener("submit", async (e) => {
+                    e.preventDefault();
+
+                    const formData = new FormData(e.target);
+                    const data = Object.fromEntries(formData);
+
+                    try {
+                        const response = await fetch("/api/login", {
+                            method: "POST",
+                            headers: {
+                                "Content-Type": "application/json",
+                            },
+                            body: JSON.stringify(data),
+                        });
+
+                        const result = await response.json();
+
+                        if (response.ok) {
+                            showMessage("Login successful! Redirecting...");
+                            setTimeout(() => {
+                                window.location.href = "/dashboard";
+                            }, 1500);
+                        } else {
+                            showMessage(result.error || "Login failed", true);
+                        }
+                    } catch (error) {
+                        showMessage("Network error. Please try again.", true);
+                    }
+                });
+
+            // Register form handler
+            document
+                .getElementById("register-form")
+                .addEventListener("submit", async (e) => {
+                    e.preventDefault();
+
+                    const formData = new FormData(e.target);
+                    const data = Object.fromEntries(formData);
+
+                    try {
+                        const response = await fetch("/api/register", {
+                            method: "POST",
+                            headers: {
+                                "Content-Type": "application/json",
+                            },
+                            body: JSON.stringify(data),
+                        });
+
+                        const result = await response.json();
+
+                        if (response.ok) {
+                            showMessage(
+                                "Registration successful! Redirecting...",
+                            );
+                            setTimeout(() => {
+                                window.location.href = "/dashboard";
+                            }, 1500);
+                        } else {
+                            showMessage(
+                                result.error || "Registration failed",
+                                true,
+                            );
+                        }
+                    } catch (error) {
+                        showMessage("Network error. Please try again.", true);
+                    }
+                });
+        </script>
+    </body>
+</html>
